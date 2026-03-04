@@ -6,6 +6,7 @@ A thread-safe, Java-based car rental system simulator that supports inventory ma
 
 ```text
 /src/main/java/com/crd/carrental/
+├── CLIApp.java                      # Main entry point (CLI)
 ├── exception/
 │   └── NoAvailabilityException.java  # Custom exception for booking failures
 ├── model/
@@ -13,10 +14,10 @@ A thread-safe, Java-based car rental system simulator that supports inventory ma
 │   ├── CarType.java                 # Enum: SEDAN, SUV, VAN
 │   └── Reservation.java             # Reservation entity (ID, CarID, Start/End times)
 └── service/
-    └── RentalService.java           # Core business logic
+    └── RentalService.java           # Core business logic (thread-safe)
 /src/test/java/com/crd/carrental/service/
-├── RentalServiceTest.java           # JUnit 5 tests
-└── ManualTestRunner.java            # Standalone test runner (no dependencies)
+├── RentalServiceTest.java           # 18 JUnit 5 unit tests
+└── ManualTestRunner.java            # 14 standalone tests (no dependencies)
 ```
 
 ## System Design
@@ -26,8 +27,8 @@ A thread-safe, Java-based car rental system simulator that supports inventory ma
 - **Unique Identifiers:** Reservations are assigned a unique UUID upon creation.
 - **Partial ID Matching:** Both `cancel` and `update` commands support providing a partial reservation ID. The system matches using "contains" and requires the match to be unique.
 - **Data Persistence:** The system automatically saves its state to `car_rental_data.ser` after every mutating command and loads it on startup.
-- **ID Uniqueness:** Car IDs must be unique; attempting to add a duplicate ID will result in an error.
-- **Removal Constraints:** A car cannot be removed from the system if it has active reservations. All associated reservations must be cancelled first.
+- **ID Uniqueness:** Car IDs must be unique; attempting to add a duplicate ID will result in an `IllegalArgumentException`.
+- **Removal Constraints:** A car cannot be removed from the system if it has active reservations (throws `IllegalStateException`). All associated reservations must be cancelled first.
 
 ## How to Run the CLI Simulator
 
@@ -57,13 +58,13 @@ You can interact with the system using a command-line interface.
 ## How to Run Tests
 
 ### Option 1: Using Maven (Recommended)
-If you have Maven installed, you can run the JUnit test suite with:
+If you have Maven installed, you can run the 18 JUnit unit tests with:
 ```bash
 mvn test
 ```
 
 ### Option 2: Using the Manual Test Runner
-If Maven is not available, use the provided standalone runner which has no external dependencies:
+If Maven is not available, use the provided standalone runner which includes 14 regression tests:
 
 1. **Compile the project:**
    ```bash
